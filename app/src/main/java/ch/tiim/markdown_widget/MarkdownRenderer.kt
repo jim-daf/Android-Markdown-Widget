@@ -9,6 +9,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import android.util.Log
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import kotlin.math.max
@@ -44,6 +46,12 @@ class MarkdownRenderer(private val context: Context, private val width: Int, pri
                         e.printStackTrace()
                     }
                 }, 50)
+            }
+
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                if (request?.isForMainFrame == true) {
+                    Log.w(TAG, "WebView render error: code=${error?.errorCode}, description=${error?.description}, url=${request.url}")
+                }
             }
         }
         webView.layout(0, 0, width, height)
